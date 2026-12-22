@@ -255,7 +255,23 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   try {
     if (url.pathname === "/" || url.pathname === "/index.html") {
-      return sendJson(res, 404, { ok: false, error: "not found" });
+      res.writeHead(404, { "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store" });
+      return res.end(`<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>404 Not Found</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:flex;align-items:center;justify-content:center;
+font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f7f7f8;color:#1c1e21;padding:24px}
+main{text-align:center;max-width:420px}
+h1{font-size:64px;line-height:1;margin:0 0 12px;font-weight:700}
+p{margin:0;color:#65676b;font-size:16px;line-height:1.6}
+@media (prefers-color-scheme:dark){body{background:#0e1621;color:#e6edf3}p{color:#8b9bab}}
+</style></head>
+<body><main><h1>404</h1><p>页面不存在</p></main></body></html>`);
     }
     if (url.pathname === "/api/ping" && (req.method === "GET" || req.method === "OPTIONS")) {
       // Public speed-test probe for the front door: CORS-open, no auth,

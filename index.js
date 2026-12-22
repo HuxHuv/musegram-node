@@ -256,10 +256,12 @@ const server = http.createServer(async (req, res) => {
   try {
     if (url.pathname === "/" || url.pathname === "/index.html") {
       res.writeHead(404, { "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "no-store" });
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow, noarchive, nosnippet" });
       return res.end(`<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet">
 <title>404 Not Found</title>
 <style>
 :root{color-scheme:light dark}

@@ -1,0 +1,16 @@
+{
+  "name": "gram-multi",
+  "version": "0.2.0",
+  "description": "私人测试",
+  "main": "index.js",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node index.js",
+  },
+  "dependencies": {
+    "telegram": "^2.26.22",
+    "web-push": "^4.0.0"
+  }
+}

@@ -24,7 +24,7 @@ const { adImageFile } = require("./lib/ad-images");
 const APP_VERSION = "v0.4.0-multi";
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 
-const PORT = process.env.PORT || 27136;
+const PORT = process.env.PORT || process.env.SERVER_PORT || 27136;
 // One-time OAuth seed from env (see platform.seedEnvAuthProvider):
 // copied into auth_providers on first boot, then editable/deletable in
 // the admin console and never read from env again. Env defaults

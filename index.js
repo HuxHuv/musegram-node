@@ -7,6 +7,17 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+// Minimal .env loader (Pterodactyl-style hosts with no env injection):
+// KEY=VALUE lines beside index.js, existing env wins, never logged.
+try {
+  const envFile = [".env", "env.txt"].map((f) => path.join(__dirname, f))
+    .find((f) => fs.existsSync(f));
+  for (const line of fs.readFileSync(envFile, "utf8").split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (m && process.env[m[1]] === undefined)
+      process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
+  }
+} catch {}
 const crypto = require("crypto");
 const { openDb } = require("./lib/db");
 const { encryptForUser, signCookie, verifyCookie } = require("./lib/crypto");

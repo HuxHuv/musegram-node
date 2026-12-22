@@ -555,14 +555,14 @@ p{margin:0;color:#65676b;font-size:16px;line-height:1.6}
       if (authThrottled(req)) return sendJson(res, 429, { ok: false, error: "操作太频繁，请稍后再试" });
       const body = await readBody(req);
       try {
-        return sendJson(res, 200, { ok: true, data: account.checkEmail(body) });
+        return sendJson(res, 200, { ok: true, data: await account.checkEmail(body) });
       } catch (e) { return sendJson(res, e.status || 400, { ok: false, error: e.message }); }
     }
     if (url.pathname === "/auth/email-login" && req.method === "POST") {
       if (authThrottled(req)) return sendJson(res, 429, { ok: false, error: "操作太频繁，请稍后再试" });
       const body = await readBody(req);
       try {
-        const user = account.emailLogin(body);
+        const user = await account.emailLogin(body);
         setSessionCookie(res, user);
         return sendJson(res, 200, { ok: true, data: { user } });
       } catch (e) { return sendJson(res, e.status || 400, { ok: false, error: e.message }); }
@@ -578,26 +578,26 @@ p{margin:0;color:#65676b;font-size:16px;line-height:1.6}
     }
     if (url.pathname === "/auth/reset" && req.method === "GET") {
       const token = url.searchParams.get("token") || "";
-      return sendJson(res, 200, { ok: true, data: { valid: account.resetTokenValid(token) } });
+      return sendJson(res, 200, { ok: true, data: { valid: await account.resetTokenValid(token) } });
     }
     if (url.pathname === "/auth/reset-password" && req.method === "POST") {
       if (authThrottled(req)) return sendJson(res, 429, { ok: false, error: "操作太频繁，请稍后再试" });
       const body = await readBody(req);
       try {
-        const r = account.resetPassword(body);
+        const r = await account.resetPassword(body);
         return sendJson(res, 200, { ok: true, data: { email: r.email } });
       } catch (e) { return sendJson(res, e.status || 400, { ok: false, error: e.message }); }
     }
     if (url.pathname === "/auth/pin-reset" && req.method === "GET") {
       const token = url.searchParams.get("token") || "";
-      return sendJson(res, 200, { ok: true, data: { valid: userSettings.pinResetTokenValid(token) } });
+      return sendJson(res, 200, { ok: true, data: { valid: await userSettings.pinResetTokenValid(token) } });
     }
     if (url.pathname === "/auth/pin-reset" && req.method === "POST") {
       if (authThrottled(req, "pin-reset", 30))
         return sendJson(res, 429, { ok: false, error: "操作太频繁，请稍后再试" });
       const body = await readBody(req);
       try {
-        return sendJson(res, 200, { ok: true, data: userSettings.resetPin(body) });
+        return sendJson(res, 200, { ok: true, data: await userSettings.resetPin(body) });
       } catch (e) { return sendJson(res, e.status || 400, { ok: false, error: e.message }); }
     }
     // Anonymous invite purchase from the gate （获取邀请码）.
@@ -623,7 +623,7 @@ p{margin:0;color:#65676b;font-size:16px;line-height:1.6}
     }
     if (url.pathname === "/auth/verify" && req.method === "GET") {
       try {
-        account.verifyEmail(url.searchParams.get("token"));
+        await account.verifyEmail(url.searchParams.get("token"));
         return sendJson(res, 200, { ok: true, data: { verified: true } });
       } catch (e) { return sendJson(res, 400, { ok: false, error: e.message }); }
     }
@@ -678,8 +678,13 @@ p{margin:0;color:#65676b;font-size:16px;line-height:1.6}
       if (url.pathname.startsWith("/api/account/")) {
         try {
           const sub = url.pathname.slice("/api/account/".length);
-          if (sub === "overview" && req.method === "GET")
+          if (sub === "overview" && req.method === "GET") {
+            if (db.refresh && Date.now() - (global.__lastOverviewRefreshAt || 0) > 60000) {
+              global.__lastOverviewRefreshAt = Date.now();
+              await db.refresh().catch(() => {});
+            }
             return sendJson(res, 200, { ok: true, data: account.overview(user.id) });
+          }
           if (sub === "checkin" && req.method === "POST")
             return sendJson(res, 200, { ok: true, data: account.checkin(user.id) });
           if (sub === "buy-invite-points" && req.method === "POST")

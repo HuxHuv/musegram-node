@@ -843,6 +843,10 @@ const server = http.createServer(async (req, res) => {
     : null;
   let leaderStarted = false;
   const maybeStartLeader = () => {
+    // LEADER_DISABLED=1: paired test/standby node never claims the
+    // lease, so bot/USDT/backup/takeover singletons stay on the
+    // current leader (used while old/new databases are split).
+    if (process.env.LEADER_DISABLED === "1") return;
     // Wait until pairing gives this node its id, so the lease holder
     // identity is stable (node:<id>@host) for the process lifetime.
     if (!leader || leaderStarted || selfNodeId() == null) return;

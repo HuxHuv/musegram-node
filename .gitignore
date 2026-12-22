@@ -1,0 +1,12 @@
+data/
+*.db
+*.db-journal
+*.db-wal
+node_modules/
+.env
+.env.*
+!.env.example
+node.json
+.secrets/
+*.pem
+*.key

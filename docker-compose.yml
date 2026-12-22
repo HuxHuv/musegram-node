@@ -1,0 +1,35 @@
+# gram-multi — Cloady Git-source deploy reads this file.
+# Secrets are NOT in this file: set them as platform env vars
+# (Cloady app settings / .env on a VPS). See README「部署」.
+services:
+  gram:
+    build: .
+    ports:
+      - "27135:27135"
+    environment:
+      # --- required (set real values in the platform, not here) ---
+      - MASTER_KEY=${MASTER_KEY:-}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-}
+      - OAUTH_CLIENT_SECRET=${OAUTH_CLIENT_SECRET:-}
+      # --- independent D1 (main node only; omit for local SQLite) ---
+      - DB_BACKEND=${DB_BACKEND:-local}
+      - CF_ACCOUNT_ID=${CF_ACCOUNT_ID:-}
+      - D1_DATABASE_ID=${D1_DATABASE_ID:-}
+      - CF_API_TOKEN=${CF_API_TOKEN:-}
+      # --- paired carrier node only (leave empty on main) ---
+      - MAIN_URL=${MAIN_URL:-}
+      - PAIR_CODE=${PAIR_CODE:-}
+      # --- fixed ---
+      - NODE_ENV=production
+      - PORT=27135
+      - DATA_DIR=/data
+      - DB_FILE=/data/gram-multi.db
+      # OAUTH_* only seed the DB on first boot; afterwards the admin
+      # console (Auth 配置) owns it and these can be removed.
+      - OAUTH_ISSUER=${OAUTH_ISSUER:-}
+      - OAUTH_CLIENT_ID=${OAUTH_CLIENT_ID:-}
+      - SERVER_NAME=${SERVER_NAME:-node-1}
+    volumes:
+      - data:/data
+volumes:
+  data:

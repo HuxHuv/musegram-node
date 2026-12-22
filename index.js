@@ -254,6 +254,24 @@ async function handleApi(req, res, url, user, preBody) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://localhost:${PORT}`);
   try {
+    // Front-door / node matching (2026-12-22): when NODE_API_KEY is set,
+    // API calls must carry it in the X-Node-Key header. The front-door
+    // Worker, admin Worker and peer nodes add it server-side; browsers
+    // never see it. Public probes stay open: /api/ping (speed test),
+    // /api/site (front-origin lookup), /api/node-latency (anonymous
+    // reports), /api/keepalive-targets, /auth/providers.
+    const NODE_API_KEY = process.env.NODE_API_KEY || "";
+    if (NODE_API_KEY) {
+      const p = url.pathname;
+      const open = p === "/api/ping" || p === "/api/site" ||
+        p === "/api/node-latency" || p === "/api/keepalive-targets" ||
+        p === "/auth/providers";
+      const guarded = !open && (p.startsWith("/api/") ||
+        p.startsWith("/auth/") || p.startsWith("/admin-api/") ||
+        p.startsWith("/node-api/"));
+      if (guarded && req.headers["x-node-key"] !== NODE_API_KEY)
+        return sendJson(res, 403, { ok: false, error: "forbidden" });
+    }
     if (url.pathname === "/" || url.pathname === "/index.html") {
       res.writeHead(404, { "Content-Type": "text/html; charset=utf-8",
         "Cache-Control": "no-store",
